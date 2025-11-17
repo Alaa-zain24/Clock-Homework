@@ -6,7 +6,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <vector>
-#include "Polygon.cpp" //  √ﬂœ „‰ ÊÃÊœ „·› Polygon.cpp ›Ì ‰›” «·„Ã·œ
+#include "Polygon.cpp"
 
 using namespace glm;
 
@@ -46,7 +46,6 @@ void processInput(GLFWwindow* window)
     }
 }
 
-// œ«·… „”«⁄œ… ·≈‰‘«¡ „” ÿÌ· («” Œœ«„ GL_QUADS ·—”„ √”Â·)
 std::vector<glm::vec3> createRectangle(float w, float h, float z_pos) {
     std::vector<glm::vec3> v;
     v.push_back(glm::vec3(-w / 2.0f, h / 2.0f, z_pos));
@@ -56,10 +55,10 @@ std::vector<glm::vec3> createRectangle(float w, float h, float z_pos) {
     return v;
 }
 
-// œ«·… „”«⁄œ… ·≈‰‘«¡ œ«∆—… («” Œœ«„ GL_TRIANGLE_FAN)
+
 std::vector<glm::vec3> createDisc(float radius, int segments, float z_pos) {
     std::vector<glm::vec3> v;
-    v.push_back(glm::vec3(0.0f, 0.0f, z_pos)); // Center
+    v.push_back(glm::vec3(0.0f, 0.0f, z_pos)); 
     for (int i = 0; i <= segments; ++i) {
         float angle = 2.0f * 3.14159f * (float)i / (float)segments;
         v.push_back(glm::vec3(
@@ -71,23 +70,22 @@ std::vector<glm::vec3> createDisc(float radius, int segments, float z_pos) {
     return v;
 }
 
-// œ«·… „”«⁄œ… ·≈‰‘«¡ ’‰œÊﬁ À·«ÀÌ «·√»⁄«œ (24 —√”« - ﬂ· ÊÃÂ „” ÿÌ·Ì‰ √Ê 4 —ƒÊ”)
-// „·«ÕŸ…: »„« √‰ Polygon   ⁄«„· „⁄ GL_QUADS/GL_TRIANGLE_FAN° ”‰” Œœ„ 6 √ÊÃÂ (24 —√”)
+
 std::vector<glm::vec3> createBox(float w, float h, float d) {
     std::vector<glm::vec3> v;
     float w2 = w / 2.0f, h2 = h / 2.0f, d2 = d / 2.0f;
 
-    // Front face (Z = +d2)
+
     v.push_back(vec3(-w2, h2, d2)); v.push_back(vec3(w2, h2, d2)); v.push_back(vec3(w2, -h2, d2)); v.push_back(vec3(-w2, -h2, d2));
-    // Back face (Z = -d2)
+   
     v.push_back(vec3(-w2, h2, -d2)); v.push_back(vec3(-w2, -h2, -d2)); v.push_back(vec3(w2, -h2, -d2)); v.push_back(vec3(w2, h2, -d2));
-    // Top face (Y = +h2)
+    
     v.push_back(vec3(-w2, h2, -d2)); v.push_back(vec3(w2, h2, -d2)); v.push_back(vec3(w2, h2, d2)); v.push_back(vec3(-w2, h2, d2));
-    // Bottom face (Y = -h2)
+    
     v.push_back(vec3(-w2, -h2, -d2)); v.push_back(vec3(-w2, -h2, d2)); v.push_back(vec3(w2, -h2, d2)); v.push_back(vec3(w2, -h2, -d2));
-    // Left face (X = -w2)
+
     v.push_back(vec3(-w2, h2, -d2)); v.push_back(vec3(-w2, h2, d2)); v.push_back(vec3(-w2, -h2, d2)); v.push_back(vec3(-w2, -h2, -d2));
-    // Right face (X = +w2)
+    
     v.push_back(vec3(w2, h2, d2)); v.push_back(vec3(w2, h2, -d2)); v.push_back(vec3(w2, -h2, -d2)); v.push_back(vec3(w2, -h2, d2));
 
     return v;
@@ -104,73 +102,71 @@ int main()
 
     Shader ourShader("./shaders/vs/L3.vs", "./shaders/fs/L3.fs");
 
-    // ‰ﬁÿ… «·„—ﬂ“ «·„‘ —ﬂ… ·ÊÃÂ «·”«⁄… Ê«·⁄ﬁ«—»
+ 
     const vec3 clock_face_center = vec3(0.0f, 0.0f, 0.0f);
 
-    // ⁄„ﬁ «·≈ÿ«— «·ﬂ·Ì
+ 
     const float FRAME_DEPTH = 0.2f;
-    const float Z_OFFSET_FRAME_FRONT = FRAME_DEPTH / 2.0f; // «·Ê«ÃÂ… «·√„«„Ì… ··≈ÿ«—
+    const float Z_OFFSET_FRAME_FRONT = FRAME_DEPTH / 2.0f;
 
-    //  — Ì» ÿ»ﬁ«  «·—”„
-    const float Z_OFFSET_DIAL = Z_OFFSET_FRAME_FRONT + 0.005f; // «·ﬁ—’ œ«Œ· «·≈ÿ«—
+  
+    const float Z_OFFSET_DIAL = Z_OFFSET_FRAME_FRONT + 0.005f; 
     const float Z_OFFSET_MARKS = Z_OFFSET_DIAL + 0.01f;
     const float Z_OFFSET_HOUR = Z_OFFSET_MARKS + 0.01f;
     const float Z_OFFSET_MINUTE = Z_OFFSET_HOUR + 0.01f;
     const float Z_OFFSET_CENTER_PIN = Z_OFFSET_MINUTE + 0.01f;
 
 
-    // 1. ≈ÿ«— «·”«⁄… (’‰œÊﬁ 3D) - √”Êœ
     std::vector<vec3> frame_v = createBox(2.0f, 2.0f, FRAME_DEPTH);
-    Polygon clock_frame = Polygon(frame_v, vec3(0.0f, 0.0f, 0.0f)); // √”Êœ
+    Polygon clock_frame = Polygon(frame_v, vec3(0.0f, 0.0f, 0.0f)); 
 
-    // 2. ÊÃÂ «·”«⁄… «·œ«Œ·Ì (√“—ﬁ œ«ﬂ‰)
+
     std::vector<vec3> dial_v = createRectangle(1.8f, 1.8f, Z_OFFSET_DIAL);
-    Polygon clock_dial = Polygon(dial_v, vec3(0.12f, 0.25f, 0.45f)); // √“—ﬁ œ«ﬂ‰
+    Polygon clock_dial = Polygon(dial_v, vec3(0.12f, 0.25f, 0.45f));
 
-    // 3. «·„—»⁄ «·„“Œ—› «·œ«Œ·Ì (√“—ﬁ ›« Õ „⁄ ÕœÊœ »Ì÷«¡)
+  
     std::vector<vec3> inner_square_border_v = createRectangle(0.9f, 0.9f, Z_OFFSET_MARKS + 0.005f);
-    Polygon inner_square_border = Polygon(inner_square_border_v, vec3(1.0f, 1.0f, 1.0f)); // √»Ì÷ ··ÕœÊœ
+    Polygon inner_square_border = Polygon(inner_square_border_v, vec3(1.0f, 1.0f, 1.0f));
 
     std::vector<vec3> inner_square_v = createRectangle(0.85f, 0.85f, Z_OFFSET_MARKS + 0.01f);
-    Polygon inner_square = Polygon(inner_square_v, vec3(0.12f, 0.25f, 0.45f)); // √“—ﬁ œ«ﬂ‰
+    Polygon inner_square = Polygon(inner_square_v, vec3(0.12f, 0.25f, 0.45f)); 
 
-    // 4. „ƒ‘—«  «·√—ﬁ«„ ( „ÀÌ· «·√—ﬁ«„ »„” ÿÌ·«  ’€Ì—… »Ì÷«¡)
+   
     std::vector<Polygon> hour_markers;
-    float marker_radius = 0.8f; // ‰’› ﬁÿ— «·œ«∆—… «· Ì  ÊÃœ ⁄·ÌÂ« «·⁄·«„« 
+    float marker_radius = 0.8f;
     for (int i = 0; i < 12; ++i) {
-        // «·√»⁄«œ «·¬‰  „À· ⁄—÷ Ê«— ›«⁄ ⁄·«„… «·—ﬁ„ („” ÿÌ·)
+       
         std::vector<vec3> marker_v = createRectangle(0.1f, 0.2f, Z_OFFSET_MARKS);
-        Polygon marker = Polygon(marker_v, vec3(1.0f, 1.0f, 1.0f)); // √»Ì÷
+        Polygon marker = Polygon(marker_v, vec3(1.0f, 1.0f, 1.0f)); 
         hour_markers.push_back(marker);
     }
 
-    // 5. ⁄ﬁ—» «·”«⁄«  (Hour Hand)
+  
     std::vector<vec3> hour_hand_v = {
         vec3(-0.08f, 0.0f, Z_OFFSET_HOUR), vec3(0.08f, 0.0f, Z_OFFSET_HOUR),
-        vec3(0.03f, 0.45f, Z_OFFSET_HOUR), vec3(-0.03f, 0.45f, Z_OFFSET_HOUR) // ‘ﬂ· „œ»»
+        vec3(0.03f, 0.45f, Z_OFFSET_HOUR), vec3(-0.03f, 0.45f, Z_OFFSET_HOUR) 
     };
-    Polygon hour_hand = Polygon(hour_hand_v, vec3(0.8f, 0.6f, 0.0f)); // ·Ê‰ –Â»Ì
+    Polygon hour_hand = Polygon(hour_hand_v, vec3(0.8f, 0.6f, 0.0f));
 
-    // 6. ⁄ﬁ—» «·œﬁ«∆ﬁ (Minute Hand)
+   
     std::vector<vec3> minute_hand_v = {
         vec3(-0.06f, 0.0f, Z_OFFSET_MINUTE), vec3(0.06f, 0.0f, Z_OFFSET_MINUTE),
-        vec3(0.02f, 0.7f, Z_OFFSET_MINUTE), vec3(-0.02f, 0.7f, Z_OFFSET_MINUTE) // ‘ﬂ· „œ»»
+        vec3(0.02f, 0.7f, Z_OFFSET_MINUTE), vec3(-0.02f, 0.7f, Z_OFFSET_MINUTE) 
     };
-    Polygon minute_hand = Polygon(minute_hand_v, vec3(0.8f, 0.6f, 0.0f)); // ·Ê‰ –Â»Ì
+    Polygon minute_hand = Polygon(minute_hand_v, vec3(0.8f, 0.6f, 0.0f)); 
 
-    // 7. «·œ»Ê” «·„—ﬂ“Ì ··⁄ﬁ«—»
+   
     std::vector<vec3> center_pin_v = createDisc(0.05f, 20, Z_OFFSET_CENTER_PIN);
-    Polygon center_pin = Polygon(center_pin_v, vec3(0.8f, 0.6f, 0.0f)); // ·Ê‰ –Â»Ì
+    Polygon center_pin = Polygon(center_pin_v, vec3(0.8f, 0.6f, 0.0f)); 
 
-    // 8. «·‰Ê«” (Pendulum) - –—«⁄ «·‰Ê«”
-    // Ì „ Ê÷⁄ «·‰Ê«” Œ·› «·≈ÿ«— ·ÌŸÂ— √”›·Â
-    const float PENDULUM_Z = -FRAME_DEPTH / 2.0f + 0.01f; // √„«„ «·ÊÃÂ «·Œ·›Ì ﬁ·Ì·«
+    
+    const float PENDULUM_Z = -FRAME_DEPTH / 2.0f + 0.01f; 
     std::vector<vec3> pendulum_arm_v = createRectangle(0.05f, 1.0f, PENDULUM_Z);
-    Polygon pendulum_arm = Polygon(pendulum_arm_v, vec3(0.6f, 0.3f, 0.0f)); // ·Ê‰ Œ‘»Ì/‰Õ«”Ì €«„ﬁ
+    Polygon pendulum_arm = Polygon(pendulum_arm_v, vec3(0.6f, 0.3f, 0.0f)); 
 
-    // 9. «·‰Ê«” (Pendulum) - Àﬁ· «·‰Ê«” (œ«∆—Ì)
+    
     std::vector<vec3> pendulum_weight_v = createDisc(0.3f, 40, PENDULUM_Z);
-    Polygon pendulum_weight = Polygon(pendulum_weight_v, vec3(0.8f, 0.6f, 0.0f)); // ·Ê‰ –Â»Ì
+    Polygon pendulum_weight = Polygon(pendulum_weight_v, vec3(0.8f, 0.6f, 0.0f)); 
 
     ourShader.use();
 
@@ -178,7 +174,7 @@ int main()
     projection = perspective(radians(45.0f), (float)width / (float)height, 0.1f, 100.0f);
     ourShader.setMat4("projection", projection);
 
-    // „—ﬂ“ œÊ—«‰ «·‰Ê«” (‰ﬁÿ… «·«— ﬂ«“ √”›· «·≈ÿ«—)
+    
     const vec3 pendulum_pivot = vec3(0.0f, -1.0f, 0.0f);
 
     while (!glfwWindowShouldClose(window))
@@ -186,44 +182,41 @@ int main()
         processInput(window);
         float time = (float)glfwGetTime();
 
-        glClearColor(0.2f, 0.2f, 0.2f, 1.0f); // Œ·›Ì… —„«œÌ… ›« Õ…
+        glClearColor(0.2f, 0.2f, 0.2f, 1.0f); 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        // «·ﬂ«„Ì—«
+   
         mat4 view = lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
         ourShader.setMat4("view", view);
 
-        // --- —”„ «·”«⁄… ---
-        // 1. —”„ ≈ÿ«— «·”«⁄… (3D Box)
         clock_frame.transformation(mat4(1.0f));
         clock_frame.draw(ourShader);
 
-        // 2. —”„ ÊÃÂ «·”«⁄… («·”ÿÕ «·√“—ﬁ)
-        // „·«ÕŸ…: «·ﬁ—’ «·√’·Ì ﬂ«‰ 1.8x1.8 ÊÌﬁ⁄ ⁄‰œ Z_OFFSET_DIAL
+        
         clock_dial.transformation(mat4(1.0f));
         clock_dial.draw(ourShader);
 
-        // 3. —”„ «·„—»⁄ «·„“Œ—› «·œ«Œ·Ì
+  
         inner_square_border.transformation(mat4(1.0f));
         inner_square_border.draw(ourShader);
         inner_square.transformation(mat4(1.0f));
         inner_square.draw(ourShader);
 
-        // 4. —”„ „ƒ‘—«  «·√—ﬁ«„
+ 
         for (int i = 0; i < 12; ++i) {
             mat4 marker_model = mat4(1.0f);
-            // “«ÊÌ… ﬂ· ⁄·«„… («·”«⁄… 12 ⁄‰œ 90 œ—Ã…)
-            float angle_degrees = (float)i * 30.0f + 90.0f; // Ì»œ√ „‰ 90 («·”«⁄… 12) À„ 120 («·”«⁄… 1)
+        
+            float angle_degrees = (float)i * 30.0f + 90.0f; 
             float angle = radians(angle_degrees);
 
             marker_model = rotate(marker_model, angle, vec3(0.0f, 0.0f, 1.0f));
-            //  Õ—Ìﬂ «·⁄·«„… ≈·Ï «·Œ«—Ã
+         
             marker_model = translate(marker_model, vec3(marker_radius, 0.0f, 0.0f));
-            //  œÊÌ— «·⁄·«„… „—… √Œ—Ï ·Ã⁄·Â« ⁄„ÊœÌ… ( œÊÌ— 90 œ—Ã… ≈÷«›Ì…)
+     
             marker_model = rotate(marker_model, radians(90.0f), vec3(0.0f, 0.0f, 1.0f));
 
-            //  ⁄œÌ· «·„ƒ‘—«  12 Ê 3 Ê 6 Ê 9 · ﬂÊ‰ √ﬂ»— √Ê „„Ì“… («Œ Ì«—Ì)
-            if (i == 0) { // «·”«⁄… 12
+     
+            if (i == 0) { 
                 marker_model = scale(marker_model, vec3(1.0f, 1.5f, 1.0f));
             }
 
@@ -231,42 +224,37 @@ int main()
             hour_markers[i].draw(ourShader);
         }
 
-        // 5. «·‰Ê«” («·—ﬁ«’) - «·Õ—ﬂ…
+     
         float pendulum_swing_angle = sin(time * 2.0f) * radians(20.0f);
         mat4 pendulum_model = mat4(1.0f);
         pendulum_model = translate(pendulum_model, pendulum_pivot);
         pendulum_model = rotate(pendulum_model, pendulum_swing_angle, vec3(0.0f, 0.0f, 1.0f));
 
-        // —”„ –—«⁄ «·‰Ê«”
+      
         mat4 arm_transform = translate(pendulum_model, vec3(0.0f, -0.5f, 0.0f));
         pendulum_arm.transformation(arm_transform);
         pendulum_arm.draw(ourShader);
 
-        // —”„ Àﬁ· «·‰Ê«”
+        
         mat4 weight_transform = translate(pendulum_model, vec3(0.0f, -1.0f, 0.0f));
         pendulum_weight.transformation(weight_transform);
         pendulum_weight.draw(ourShader);
 
-        // 6. ⁄ﬁ«—» «·”«⁄… (Hands) - «·Õ—ﬂ…
-        // · ﬁ·Ì· ”—⁄… «·œÊ—«‰ »‘ﬂ· ﬂ»Ì— Ãœ« (»ÕÌÀ ·«  ﬂ„· 360 œ—Ã… ›Ì › —… “„‰Ì… ﬁ’Ì—…)
-        // ”‰ﬁ”„ ﬁÌ„… 'time' ⁄·Ï „⁄«„· ﬂ»Ì— (1000)
         float slow_time = time / 1000.0f;
 
-        // œÊ—«‰ ⁄ﬁ—» «·œﬁ«∆ﬁ (360 œ—Ã… ›Ì 60 œﬁÌﬁ…)
         float minute_angle = -(slow_time / 60.0f) * 360.0f;
         mat4 minute_hand_model = mat4(1.0f);
         minute_hand_model = rotate(minute_hand_model, radians(minute_angle), vec3(0.0f, 0.0f, 1.0f));
         minute_hand.transformation(minute_hand_model);
         minute_hand.draw(ourShader);
 
-        // œÊ—«‰ ⁄ﬁ—» «·”«⁄«  (360 œ—Ã… ›Ì 12 ”«⁄… = 720 œﬁÌﬁ…)
         float hour_angle = -(slow_time / (60.0f * 12.0f)) * 360.0f;
         mat4 hour_hand_model = mat4(1.0f);
         hour_hand_model = rotate(hour_hand_model, radians(hour_angle), vec3(0.0f, 0.0f, 1.0f));
         hour_hand.transformation(hour_hand_model);
         hour_hand.draw(ourShader);
 
-        // —”„ «·œ»Ê” «·„—ﬂ“Ì ›Êﬁ «·⁄ﬁ«—»
+      
         center_pin.transformation(mat4(1.0f));
         center_pin.draw(ourShader);
 
@@ -274,7 +262,6 @@ int main()
         glfwPollEvents();
     }
 
-    // Õ–› «·‹ VAOs Ê«·‹ VBOs
     clock_frame.deleteBuffers();
     clock_dial.deleteBuffers();
     inner_square_border.deleteBuffers();
@@ -290,4 +277,5 @@ int main()
 
     glfwTerminate();
     return 0;
+
 }
